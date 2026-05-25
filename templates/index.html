@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>Richardson Extrapolation</h1>
+
+<div class="card">
+  <span class="tag">Theory</span>
+  <h2>1. Mathematical Discussion</h2>
+  <p>
+    Richardson Extrapolation is a technique that improves the accuracy of a numerical
+    approximation by combining two estimates computed with different step sizes,
+    systematically cancelling out the leading error term.
+  </p>
+  <p>Suppose we have a numerical derivative approximation \( D(h) \) with error:</p>
+  <div class="formula-box">
+    \[ D(h) = D_{\text{true}} + c_1 h^2 + c_2 h^4 + \cdots \]
+  </div>
+  <p>
+    By evaluating at \( h \) and \( h/2 \) and combining linearly, we eliminate the
+    \( h^2 \) error term:
+  </p>
+  <div class="formula-box">
+    \[ D_{\text{improved}} = \frac{4 \cdot D(h/2) - D(h)}{3} \]
+  </div>
+  <p>
+    This can be applied recursively to build a <strong>Romberg-style table</strong>,
+    where each column gives a higher-order accurate estimate. The general extrapolation
+    formula for the \( j \)-th column is:
+  </p>
+  <div class="formula-box">
+    \[ D_{i,j} = D_{i,j-1} + \frac{D_{i,j-1} - D_{i-1,j-1}}{4^j - 1} \]
+  </div>
+  <p>The base approximations use the <strong>central difference formula</strong>:</p>
+  <div class="formula-box">
+    \[ D(h) = \frac{f(x+h) - f(x-h)}{2h} \]
+  </div>
+</div>
+
+<div class="card">
+  <span class="tag">Example 1</span>
+  <h2>2. Worked Example — \( f(x) = \sin(x) \) at \( x = 1 \)</h2>
+  <p>We estimate \( f'(1) \). The exact answer is \( \cos(1) \approx 0.540302 \).</p>
+  <p>Using \( h = 0.5 \):</p>
+  <div class="formula-box">
+    \[ D(0.5) = \frac{\sin(1.5) - \sin(0.5)}{1.0} = \frac{0.997495 - 0.479426}{1.0} = 0.518069 \]
+  </div>
+  <p>Using \( h = 0.25 \):</p>
+  <div class="formula-box">
+    \[ D(0.25) = \frac{\sin(1.25) - \sin(0.75)}{0.5} = \frac{0.948985 - 0.681639}{0.5} = 0.534692 \]
+  </div>
+  <p><strong>First Richardson step:</strong></p>
+  <div class="formula-box">
+    \[ D_{\text{imp}} = \frac{4(0.534692) - 0.518069}{3} = \frac{1.620699}{3} = 0.540233 \]
+  </div>
+  <p>Error reduced from \( 0.022 \) to \( 0.000069 \) — much closer to \( \cos(1) = 0.540302 \).</p>
+
+  <table>
+    <thead><tr><th>Level</th><th>h</th><th>D(h)</th><th>Extrapolated</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>0.5</td><td>0.518069</td><td>—</td></tr>
+      <tr><td>1</td><td>0.25</td><td>0.534692</td><td>0.540233</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <span class="tag">Example 2</span>
+  <h2>3. Worked Example — \( f(x) = e^x \) at \( x = 0 \)</h2>
+  <p>We estimate \( f'(0) \). The exact answer is \( e^0 = 1.000000 \).</p>
+  <p>Using \( h = 0.5 \):</p>
+  <div class="formula-box">
+    \[ D(0.5) = \frac{e^{0.5} - e^{-0.5}}{1.0} = \frac{1.648721 - 0.606531}{1.0} = 1.042190 \]
+  </div>
+  <p>Using \( h = 0.25 \):</p>
+  <div class="formula-box">
+    \[ D(0.25) = \frac{e^{0.25} - e^{-0.25}}{0.5} = \frac{1.284025 - 0.778801}{0.5} = 1.010448 \]
+  </div>
+  <p><strong>First Richardson step:</strong></p>
+  <div class="formula-box">
+    \[ D_{\text{imp}} = \frac{4(1.010448) - 1.042190}{3} = \frac{2.999602}{3} = 0.999867 \]
+  </div>
+  <p>Error reduced from \( 0.042 \) to \( 0.000133 \). Excellent accuracy!</p>
+
+  <table>
+    <thead><tr><th>Level</th><th>h</th><th>D(h)</th><th>Extrapolated</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>0.5</td><td>1.042190</td><td>—</td></tr>
+      <tr><td>1</td><td>0.25</td><td>1.010448</td><td>0.999867</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="accent-strip">
+  <p>Try the interactive calculator with your own function →</p>
+  <a href="/calculator">Open Calculator</a>
+</div>
+
+{% endblock %}

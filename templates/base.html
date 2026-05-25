@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Richardson Extrapolation</title>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --moss: #546B41;
+      --sage: #99AD7A;
+      --sand: #DCCCAC;
+      --cream: #FFF8EC;
+      --moss-dark: #3d4f30;
+      --text: #2a2a1e;
+      --text-muted: #6b6b50;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); }
+
+    nav {
+      background: var(--moss);
+      padding: 1rem 2rem;
+      display: flex; align-items: center; gap: 2rem;
+      border-radius: 0 0 20px 20px;
+      box-shadow: 0 4px 16px rgba(84,107,65,0.15);
+    }
+    .brand {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.2rem; color: var(--cream);
+      margin-right: auto; letter-spacing: 0.01em;
+    }
+    nav a {
+      color: var(--sand); font-size: 0.95rem;
+      text-decoration: none; font-weight: 500;
+      padding: 0.3rem 0.8rem; border-radius: 20px;
+      transition: all 0.2s;
+    }
+    nav a:hover { background: rgba(255,248,236,0.15); color: var(--cream); }
+
+    .container { max-width: 900px; margin: 2rem auto; padding: 0 1.5rem; }
+
+    h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.2rem; color: var(--moss); margin-bottom: 0.4rem;
+    }
+    h2 { font-size: 1.1rem; font-weight: 600; color: var(--moss-dark); margin: 1.2rem 0 0.5rem; }
+    p { line-height: 1.75; margin-bottom: 0.8rem; font-size: 0.97rem; }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 1.6rem 1.8rem;
+      margin-bottom: 1.4rem;
+      border: 1.5px solid var(--sand);
+    }
+
+    .tag {
+      display: inline-block;
+      background: var(--sand); color: var(--moss-dark);
+      font-size: 0.75rem; font-weight: 600;
+      padding: 0.2rem 0.7rem; border-radius: 20px;
+      margin-bottom: 0.8rem;
+      letter-spacing: 0.05em; text-transform: uppercase;
+    }
+
+    .formula-box {
+      background: var(--cream); border: 1.5px solid var(--sand);
+      border-radius: 14px; padding: 1rem 1.2rem;
+      margin: 0.8rem 0; text-align: center;
+    }
+
+    table {
+      width: 100%; border-collapse: separate;
+      border-spacing: 0; border-radius: 14px;
+      overflow: hidden; margin-top: 1rem;
+    }
+    th {
+      background: var(--moss); color: var(--cream);
+      padding: 0.6rem 1rem; font-size: 0.88rem; font-weight: 500;
+    }
+    td {
+      border-bottom: 1px solid var(--sand);
+      padding: 0.55rem 1rem; font-size: 0.9rem;
+      text-align: center; background: #fff;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) td { background: #fdfaf4; }
+
+    label { font-weight: 600; font-size: 0.9rem; display: block; margin-top: 1rem; color: var(--moss-dark); }
+    input[type=text], input[type=number], select {
+      width: 100%; padding: 0.55rem 1rem; margin-top: 0.3rem;
+      border: 1.5px solid var(--sand); border-radius: 12px;
+      font-size: 0.97rem; font-family: inherit;
+      background: var(--cream); color: var(--text);
+      transition: border-color 0.2s; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--sage); }
+
+    .btn {
+      display: inline-block; background: var(--moss); color: var(--cream);
+      padding: 0.6rem 1.6rem; border: none; border-radius: 50px;
+      cursor: pointer; font-size: 0.97rem; font-family: inherit;
+      font-weight: 500; margin-top: 1rem;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn:hover { background: var(--moss-dark); transform: translateY(-1px); }
+
+    .result-box {
+      background: var(--cream); border: 1.5px solid var(--sage);
+      border-radius: 14px; padding: 1rem 1.2rem;
+      margin-top: 1rem; color: var(--moss-dark); font-weight: 500;
+    }
+    .error-box {
+      background: #fff5f5; border: 1.5px solid #f0a0a0;
+      border-radius: 14px; padding: 1rem;
+      color: #c53030; margin-top: 1rem;
+    }
+
+    .accent-strip {
+      background: var(--sage); border-radius: 16px;
+      padding: 1.2rem 1.5rem; margin-bottom: 1.4rem;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .accent-strip p { color: var(--moss-dark); margin: 0; font-weight: 500; }
+    .accent-strip a {
+      background: var(--moss); color: var(--cream);
+      padding: 0.5rem 1.2rem; border-radius: 50px;
+      text-decoration: none; font-size: 0.9rem; font-weight: 500;
+    }
+    .accent-strip a:hover { background: var(--moss-dark); }
+
+    footer {
+      text-align: center; padding: 2rem;
+      color: var(--text-muted); font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <span class="brand">📐 Richardson Extrapolation</span>
+    <a href="/">Discussion</a>
+    <a href="/calculator">Calculator</a>
+  </nav>
+  <div class="container">
+    {% block content %}{% endblock %}
+  </div>
+  <footer>Numerical Methods | Richardson Extrapolation</footer>
+</body>
+</html>

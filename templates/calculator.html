@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>Calculator</h1>
+
+<div class="card">
+  <span class="tag">Input</span>
+  <h2>Enter Parameters</h2>
+  <form method="POST">
+    <label>Function f(x) — use Python math syntax (e.g. <code>sin(x)</code>, <code>exp(x)</code>, <code>x**3</code>)</label>
+    <input type="text" name="function"
+           value="{{ request.form.get('function', 'sin(x)') }}"
+           placeholder="e.g. sin(x)" required />
+
+    <label>Point x</label>
+    <input type="text" name="x"
+           value="{{ request.form.get('x', '1') }}"
+           placeholder="e.g. 1.0" required />
+
+    <label>Initial step size h</label>
+    <input type="text" name="h"
+           value="{{ request.form.get('h', '0.5') }}"
+           placeholder="e.g. 0.5" required />
+
+    <label>Number of extrapolation levels (2–6)</label>
+    <select name="levels">
+      {% for n in [2,3,4,5,6] %}
+        <option value="{{ n }}"
+          {% if request.form.get('levels','4')|int == n %}selected{% endif %}>
+          {{ n }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn">Compute</button>
+  </form>
+</div>
+
+{% if error %}
+<div class="error-box">⚠️ {{ error }}</div>
+{% endif %}
+
+{% if result is not none %}
+<div class="card">
+  <span class="tag">Result</span>
+  <h2>Best Estimate of f'(x)</h2>
+  <div class="result-box">
+    <strong>f'(x) ≈ {{ "%.10f" | format(result) }}</strong>
+  </div>
+
+  <h2>Extrapolation Table \( D_{i,j} \)</h2>
+  <p>Rows = increasing refinement level. Columns = increasing extrapolation order.
+     The bottom-right cell is the most accurate estimate.</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Level i</th>
+        <th>h used</th>
+        {% for j in range(table|length) %}
+          <th>Order {{ j }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for i in range(table|length) %}
+      <tr>
+        <td>{{ i }}</td>
+        <td>{{ "%.6f" | format(request.form.get('h', 0.5)|float / (2**i)) }}</td>
+        {% for j in range(table|length) %}
+          <td>
+            {% if j <= i %}
+              {{ "%.8f" | format(table[i][j]) }}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% endblock %}
